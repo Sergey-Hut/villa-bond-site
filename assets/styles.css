@@ -1102,3 +1102,27 @@ html[lang="ru"] .hero--photo h1 { max-width: 19ch; }
 
 /* ---------- v20: подпись калькулятора — обычным регистром (длинная фраза капсом не читается) ---------- */
 .calc .calc-sub { text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.5; }
+
+/* ---------- v22: одна мысль — один абзац (тексты ниже первого экрана) ---------- */
+.six-item p + p,
+.own-card p + p,
+.buy-item p + p,
+.faq-item .a p + p,
+.contact .lead p + p,
+.calc-formula p + p,
+.calc-foot-text p + p,
+.spec-line p + p,
+.gallery-note p + p,
+.buy-note p + p { margin-top: 0.7em; }
+.calc .calc-sub p + p { margin-top: 0.3em; }
+.price-note + .price-note { margin-top: 4px; }
+/* «Дом» и «Локация»: внутри смысловой группы — 0.7em, между группами — прежний шаг */
+.story-text .tg p, .loc-text .tg p { margin-bottom: 0; }
+.story-text .tg p + p, .loc-text .tg p + p { margin-top: 0.7em; }
+.story-text .tg { margin-bottom: 22px; }
+.story-text .tg:last-child { margin-bottom: 0; }
+.loc-text .tg + .tg { margin-top: 20px; }
+@media (max-width: 900px) {
+  .buy-item p:not(:last-child) { margin-bottom: 0; }
+  .buy-item p + p { margin-top: 0.7em; }
+}
