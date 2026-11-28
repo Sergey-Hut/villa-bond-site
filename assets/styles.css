@@ -985,7 +985,6 @@ html[lang="ru"] .price-big { font-family: "Inter", sans-serif; font-weight: 400;
 }
 @media (max-width: 768px) {
   /* мобильный hero: только фото (видео не грузим — см. script.js), плотнее затемнение */
-  .hero--photo .hero-video { display: none; }
   .hero--photo::after {
     background: linear-gradient(to top, rgba(18, 14, 10, 0.93) 0%, rgba(18, 14, 10, 0.76) 48%, rgba(18, 14, 10, 0.5) 78%, rgba(18, 14, 10, 0.42) 100%);
   }

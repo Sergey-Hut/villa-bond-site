@@ -216,7 +216,7 @@
       var p = heroVideo.play();
       if (p && p.catch) p.catch(function () {});
     };
-    if (lazySrc && (smallScreen || slow || reducedMotion)) {
+    if (lazySrc && (slow || reducedMotion)) {
       heroVideo.parentNode.removeChild(heroVideo);
     } else if (!slow) {
       if (lazySrc) {
