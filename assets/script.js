@@ -282,7 +282,7 @@
         media = document.createElement("iframe");
         media.src = "https://www.youtube-nocookie.com/embed/" + yt +
           "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
-        media.title = "Villa Bond — видео-тур";
+        media.title = isEnPage ? "Villa Bond — video tour" : "Villa Bond — видео-тур";
         media.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
         media.setAttribute("allowfullscreen", "");
         media.style.border = "0";
@@ -482,7 +482,12 @@
       subject: "Запрос звонка — Villa Bond (квиз)", name: "Запрос звонка (квиз)",
       msg: function () { return "Цель: " + (qa.goal || "-") + "; срок: " + (qa.when || "-"); }
     } : {
-      wa: function () { return "Hi! I'm interested in Villa Bond. Purpose: " + (qa.goal || "-") + ". Timeline: " + (qa.when || "-") + ". I'd like to arrange a viewing."; },
+      wa: function () {
+        var bits = [];
+        if (qa.goal) bits.push("I'm looking for " + qa.goal);
+        if (qa.when) bits.push((qa.goal ? "" : "I ") + "plan to buy " + qa.when);
+        return "Hello, I'm interested in Villa Bond." + (bits.length ? " " + bits.join(" and ") + "." : "") + " I'd like to arrange a viewing.";
+      },
       sending: "Sending…", sent: "Sent ✓", call: "Contact me",
       subject: "Call request — Villa Bond (quiz)", name: "Call request (quiz)",
       msg: function () { return "Purpose: " + (qa.goal || "-") + "; timeline: " + (qa.when || "-"); }

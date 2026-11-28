@@ -1031,3 +1031,11 @@ html[lang="ru"] .price-big { font-family: "Inter", sans-serif; font-weight: 400;
   .docs-cta .btn, .price-cta .btn { font-size: 14px; letter-spacing: 0; padding-left: 10px; padding-right: 10px; gap: 8px; }
   .h2 { font-size: calc(clamp(29px, 8vw, 34px) * var(--ds)); margin-bottom: 22px; }
 }
+
+/* ---------- v19: EN-страница, ссылка на политику, баннер cookies ---------- */
+.q-hint a { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.q-hint a:hover { color: var(--accent-dark); }
+.price-big .cur { font-size: 0.5em; letter-spacing: 0; font-family: "Inter", sans-serif; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
+.footer-links { line-height: 1.9; }
+/* пока открыт баннер cookies, плавающая кнопка WhatsApp не показывается (иначе наложение) */
+html.cc-open .sticky-wa { display: none; }
