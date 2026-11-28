@@ -1326,3 +1326,71 @@ body.menu-open .mobile-menu > :nth-child(7) { transition-delay: 0.4s; }
 @media (prefers-reduced-motion: reduce) {
   .btn-primary[data-wa], .btn-primary[data-wa] svg, .hero .btn-primary::after, .sticky-wa .btn-primary::after { animation: none; }
 }
+
+/* ---------- v26: Telegram рядом с WhatsApp (hero, шапка, меню, плавающая панель, секции) ----------
+   Цвет — из палитры сайта; у иконки лишь лёгкий холодный оттенок. Пульсации у Telegram нет. */
+:root { --tg-ico: #6C8A9E; --tg-ico-light: #B9CCD8; }
+.btn-tg svg { color: var(--tg-ico); }
+.btn-ghost.btn-tg svg, .btn-dark.btn-tg svg { color: var(--tg-ico-light); }
+.btn-outline.btn-tg:hover svg { color: var(--tg-ico-light); }
+.btn-tg { animation: none; }
+.btn-tg::after { animation: none !important; }
+
+/* hero: WhatsApp → Telegram, «Смотреть фото» — текстовая ссылка */
+.hero-photos {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-size: 15px; letter-spacing: 0.04em; color: var(--white); text-decoration: none;
+  border-bottom: 1px solid rgba(255, 253, 249, 0.45); padding: 0 2px; align-self: center;
+  transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+.hero-photos span { transition: transform 0.5s var(--ease); }
+.hero-photos:hover { border-color: var(--white); }
+.hero-photos:hover span { transform: translateX(4px); }
+
+/* шапка: компактная кнопка Telegram того же размера, что WhatsApp */
+.header .tg-top { margin-left: -8px; }
+
+/* мобильное меню: кнопки друг под другом */
+.mobile-menu .mm-cta .btn { flex: 1 1 100%; justify-content: center; }
+.mobile-menu .mm-cta { gap: 10px; }
+.mobile-menu .mm-cta .lang { margin: 0 auto; }
+
+/* плавающая панель: две кнопки 50/50 */
+.sticky-wa { gap: 10px; }
+.sticky-wa .btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 50px; padding: 14px 12px; white-space: nowrap; }
+
+/* вторичная ссылка «или в Telegram →» под кнопками секций */
+.tg-alt {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-size: 15px; letter-spacing: 0.02em; color: var(--ink-soft); text-decoration: none;
+}
+.tg-alt span:not(.tg-arr) { border-bottom: 1px solid var(--line); padding-bottom: 1px; transition: border-color 0.4s var(--ease); }
+.tg-alt svg { color: var(--tg-ico); transition: transform 0.6s var(--ease); }
+.tg-alt .tg-arr { transition: transform 0.5s var(--ease); }
+.tg-alt:hover { color: var(--ink); }
+.tg-alt:hover span:not(.tg-arr) { border-color: var(--ink-soft); }
+.tg-alt:hover .tg-arr { transform: translateX(4px); }
+.tour-cta, .loc-cta { align-items: center; }
+.docs-cta, .price-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.calc-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tg-alt--center { display: flex; justify-content: center; margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .hero--photo .hero-cta .btn-tg { order: 2; margin-top: 0; }
+  .hero--photo .hero-reply { order: 3; }
+  .hero--photo .hero-photos { order: 4; }
+  .tour-cta .tg-alt, .loc-cta .tg-alt, .docs-cta .tg-alt, .price-cta .tg-alt { width: 100%; justify-content: center; }
+  .tour-cta, .loc-cta { gap: 10px; }
+  .docs-cta, .price-cta { gap: 6px; }
+  .calc-cta { align-items: stretch; }
+  .calc-cta .tg-alt { justify-content: center; }
+}
+@media (max-width: 360px) {
+  .sticky-wa .btn { font-size: 14px; letter-spacing: 0.01em; gap: 8px; }
+}
+/* меню на невысоких экранах: с двумя кнопками первый пункт уходил под шапку */
+@media (max-width: 1040px) and (max-height: 900px) {
+  .mobile-menu { justify-content: flex-start; padding-top: 100px; padding-bottom: 20px; overflow-y: auto; }
+  .mobile-menu a.mm-link, html[lang="ru"] .mobile-menu a.mm-link { font-size: clamp(26px, 7.4vw, 32px); line-height: 1.3; padding: 8px 0; }
+  .mobile-menu .mm-cta { margin-top: 22px; }
+}
