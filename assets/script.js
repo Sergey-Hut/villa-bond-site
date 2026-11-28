@@ -1,6 +1,7 @@
 /* Villa Bond — interactions & analytics events */
 (function () {
   "use strict";
+  window.VB_READY = true;   // сигнал для страховки в <head>: скрипт загрузился
 
   /* ---------- Analytics helper (Meta Pixel + GA4 + Яндекс.Метрика, no-op если не подключены) ---------- */
   function track(name, params) {
@@ -97,7 +98,7 @@
     if (stickyWa) stickyWa.classList.toggle("visible", past && ctaOnScreen === 0);
     if (progress) {
       var docH = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.width = (docH > 0 ? (y / docH) * 100 : 0) + "%";
+      progress.style.transform = "scaleX(" + (docH > 0 ? Math.min(y / docH, 1) : 0) + ")";
     }
   }
   if (stickyWa && "IntersectionObserver" in window) {
@@ -241,6 +242,62 @@
     }
   }
 
+  /* ---------- v23: премиальная анимация (только при html.js и без reduced-motion) ----------
+     Всё ниже лишь добавляет классы/обёртки; тексты не меняются. Без JS скрывающие
+     стили не применяются (они завязаны на html.js и на классы, которые ставит этот код). */
+  var motionOK = !reducedMotion && document.documentElement.classList.contains("js");
+  var hasRevealAncestor = function (el) { return !!(el.closest && el.closest(".reveal")); };
+  if (motionOK) {
+    /* H1 первого экрана — по словам, маска снизу вверх. Делим только по обычным пробелам:
+       неразрывные пробелы (&nbsp;) остаются внутри слова, переносы не меняются. */
+    var heroH1 = document.querySelector(".hero h1");
+    if (heroH1 && !heroH1.children.length) {
+      var words = heroH1.textContent.replace(/^\s+|\s+$/g, "").split(/[ \t\n\r]+/);
+      heroH1.textContent = "";
+      words.forEach(function (w, k) {
+        var outer = document.createElement("span");
+        outer.className = "w";
+        var inner = document.createElement("span");
+        inner.className = "wi";
+        inner.style.setProperty("--d", k);
+        inner.textContent = w;
+        outer.appendChild(inner);
+        heroH1.appendChild(outer);
+        if (k < words.length - 1) heroH1.appendChild(document.createTextNode(" "));
+      });
+      heroH1.classList.add("is-split");
+      /* после появления снимаем маску — тень текста больше не обрезается */
+      setTimeout(function () { heroH1.classList.add("split-done"); }, 400 + words.length * 55 + 1000);
+    }
+
+    /* Каскад для карточек: контейнер получает data-stagger, дети — индекс задержки */
+    var staggerSel = ".six-grid, .docs-facts, .docs-grid, .deal-steps, .buy-grid, .faq-list, .review-grid, .beach-grid, .invest-stats, .gallery-grid, .own-grid";
+    document.querySelectorAll(staggerSel).forEach(function (box) {
+      box.setAttribute("data-stagger", "");
+      var k = 0;
+      Array.prototype.forEach.call(box.children, function (ch) {
+        if (ch.classList.contains("g-more")) return;
+        ch.style.setProperty("--i", Math.min(k++, 7));
+      });
+      if (!hasRevealAncestor(box)) box.classList.add("reveal");
+    });
+
+    /* «Шторка» для крупных фото */
+    document.querySelectorAll(".photo-band, .tour-frame, .story-slider").forEach(function (el) {
+      el.classList.add("curtain");
+      if (!hasRevealAncestor(el)) el.classList.add("reveal");
+    });
+
+    /* Цена — проявление цифр из-под маски (формат «17 000 000 ฿» не трогаем) */
+    document.querySelectorAll(".price-big").forEach(function (el) {
+      var inner = document.createElement("span");
+      inner.className = "num-in";
+      while (el.firstChild) inner.appendChild(el.firstChild);
+      el.appendChild(inner);
+      el.classList.add("num-mask");
+    });
+  }
+
   /* ---------- Reveal on scroll ----------
      Элементы, уже видимые при загрузке (в т.ч. переход по якорю),
      показываем сразу без анимации; остальные — по мере скролла. */
@@ -248,15 +305,25 @@
     entries.forEach(function (en) {
       if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  var shownNow = [];
   document.querySelectorAll(".reveal").forEach(function (el) {
     var r = el.getBoundingClientRect();
     if (r.top < window.innerHeight && r.bottom > 0) {
-      el.style.transition = "none";
-      el.classList.add("in");
+      el.classList.add("no-anim", "in");
+      shownNow.push(el);
     } else {
       io.observe(el);
     }
+  });
+  if (shownNow.length) {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      shownNow.forEach(function (el) { el.classList.remove("no-anim"); });
+    }); });
+  }
+  /* печать / сохранение в PDF — показываем всё */
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("no-anim", "in"); });
   });
 
   /* ---------- Scroll depth 75% ---------- */

@@ -36,9 +36,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,340;9..144,380;9..144,450&family=Inter:wght@400;450;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=22">
+  <link rel="stylesheet" href="assets/styles.css?v=23">
   <link rel="preload" as="image" href="assets/img/g01.webp" fetchpriority="high">
-  <script>if(!/noanim/.test(location.search))document.documentElement.classList.add('js');</script>
+  <script>if(!/noanim/.test(location.search)){document.documentElement.classList.add('js');setTimeout(function(){if(!window.VB_READY)document.documentElement.classList.remove('js')},5000)}</script>
 
   <script type="application/ld+json">
   {
@@ -233,6 +233,7 @@
     </div>
     <div class="hero-badges" aria-label="Key terms"><span class="hb">Home or investment</span><span class="hb">Already let</span><span class="hb">Chanote title</span></div>
   </div>
+  <span class="hero-scroll" aria-hidden="true"></span>
 </section>
 
 
@@ -791,6 +792,6 @@
   <span class="lb-count num"></span>
 </div>
 
-<script src="assets/script.js?v=21" defer></script>
+<script src="assets/script.js?v=22" defer></script>
 </body>
 </html>

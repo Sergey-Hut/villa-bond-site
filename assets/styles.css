@@ -1126,3 +1126,182 @@ html[lang="ru"] .hero--photo h1 { max-width: 19ch; }
   .buy-item p:not(:last-child) { margin-bottom: 0; }
   .buy-item p + p { margin-top: 0.7em; }
 }
+
+/* ============================================================
+   v23 — premium motion & details
+   Правила: анимируем только transform/opacity, 400–900 мс, ease-out-expo.
+   Всё, что прячет контент, — только под html.js (класс ставит <head>-скрипт)
+   и под классами, которые выставляет script.js. Без JS контент виден сразу.
+   ============================================================ */
+:root {
+  --ease-io: cubic-bezier(0.77, 0, 0.18, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .11 0 0 0 0 .09 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. Фактура бумаги на светлых фонах (статично, 0 нагрузки на скролл) ---------- */
+body, .story, .invest, .location, .invest + .location, .faq, .reviews-sec + .faq, .docs,
+.reviews-sec, .reviews-sec + .faq + .contact, .proof { background-image: var(--grain); }
+
+/* ---------- 2. Шапка: «стекло» при прокрутке + прогресс-линия на transform ---------- */
+.header.scrolled {
+  background: rgba(250, 247, 242, 0.88);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  backdrop-filter: saturate(1.4) blur(18px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header.scrolled { background: rgba(250, 247, 242, 0.96); }
+}
+.scroll-progress {
+  width: 100%; height: 2px; transform: scaleX(0); transform-origin: 0 50%;
+  transition: none; will-change: transform; opacity: 0.9;
+}
+
+/* ---------- 3. Кнопки: блик, лёгкий подъём, мягкое нажатие ---------- */
+.btn { position: relative; overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.5s var(--ease), background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s var(--ease); }
+.btn::after {
+  content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%;
+  background: linear-gradient(100deg, rgba(255, 253, 249, 0) 0%, rgba(255, 253, 249, 0.26) 50%, rgba(255, 253, 249, 0) 100%);
+  transform: translateX(-130%) skewX(-20deg); pointer-events: none;
+}
+.btn svg { transition: transform 0.6s var(--ease); }
+@media (hover: hover) {
+  .btn:hover::after { transform: translateX(330%) skewX(-20deg); transition: transform 0.9s var(--ease); }
+  .btn-primary:hover, .btn-dark:hover, .btn-outline:hover, .btn-ghost:hover { transform: translateY(-2px); }
+  .btn:hover svg { transform: scale(1.1); }
+  .header .wa-top:hover { transform: translateY(-1px); }
+}
+/* тач-экраны: без «залипшего» hover */
+@media (hover: none) {
+  .btn-primary:hover, .btn-dark:hover, .btn-outline:hover, .btn-ghost:hover { transform: none; }
+  .q-opt:hover { transform: none; }
+  .gallery-grid a:hover img, .tour-frame:hover .play-btn { transform: none; }
+}
+.btn:active { transform: translateY(0) scale(0.97); transition-duration: 0.15s; }
+.q-opt:active { transform: scale(0.985); }
+
+/* главная кнопка WhatsApp: мягкий световой отблеск раз в ~7 секунд (без мигания) */
+@keyframes vbSheen {
+  0% { transform: translateX(-130%) skewX(-20deg); }
+  13%, 100% { transform: translateX(330%) skewX(-20deg); }
+}
+.hero .btn-primary::after, .sticky-wa .btn-primary::after { animation: vbSheen 7.5s var(--ease-io) 2.8s infinite; }
+@media (hover: hover) { .hero .btn-primary:hover::after, .sticky-wa .btn-primary:hover::after { animation: none; } }
+
+/* ---------- 4. Первый экран: каскад + маска заголовка + Ken Burns ---------- */
+html.js .hero-content { opacity: 1; transform: none; animation: none; }
+html.js .hero-content > * { opacity: 0; transform: translateY(18px); animation: heroIn 0.9s var(--ease) forwards; }
+html.js .hero-content > .eyebrow { animation-delay: 0.25s; }
+html.js .hero-content > h1 { animation-delay: 0.4s; }
+html.js .hero-content > .hero-price { animation-delay: 0.85s; }
+html.js .hero-content > .sub { animation-delay: 1s; }
+html.js .hero-content > .hero-cta { animation-delay: 1.15s; }
+html.js .hero-content > .hero-badges { animation-delay: 1.3s; }
+html.js .hero h1.is-split { opacity: 1; transform: none; animation: none; }
+.hero h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.03em 0.14em; margin: 0 -0.03em -0.14em; }
+.hero h1 .wi { display: inline-block; transform: translateY(112%); animation: vbWordUp 0.9s var(--ease) forwards; animation-delay: calc(0.4s + var(--d, 0) * 55ms); }
+.hero h1.split-done .w { overflow: visible; }
+@keyframes vbWordUp { to { transform: translateY(0); } }
+
+@keyframes vbKenBurns { from { transform: scale(1.09); } to { transform: scale(1); } }
+.hero--photo .hero-photo { animation: vbKenBurns 16s cubic-bezier(0.25, 0.1, 0.25, 1) both; transform-origin: 60% 60%; }
+
+/* индикатор «листайте вниз» — тонкая линия справа внизу, только десктоп */
+.hero-scroll {
+  position: absolute; z-index: 2; right: var(--pad-x); bottom: clamp(48px, 7vh, 88px);
+  width: 1px; height: 72px; overflow: hidden; background: rgba(250, 247, 242, 0.22);
+  opacity: 0; animation: heroIn 0.9s var(--ease) 1.8s forwards; pointer-events: none;
+}
+.hero-scroll::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 26px;
+  background: rgba(250, 247, 242, 0.9); transform: translateY(-100%);
+  animation: vbScrollCue 2.8s var(--ease-io) 2.4s infinite;
+}
+@keyframes vbScrollCue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(290%); } }
+@media (max-width: 1040px) { .hero-scroll { display: none; } }
+
+/* ---------- 5. Появление секций: мягче и короче путь ---------- */
+html.js .reveal { transform: translateY(22px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+html.js .reveal.in { transform: none; }
+/* каскад карточек: контейнер стоит на месте, дети поднимаются по очереди */
+html.js .reveal[data-stagger] { opacity: 1; transform: none; }
+html.js [data-stagger] > * {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  transition-delay: calc(var(--i, 0) * 85ms + 60ms);
+}
+html.js .reveal.in[data-stagger] > *, html.js .reveal.in [data-stagger] > * { opacity: 1; transform: none; }
+/* уже видимое при загрузке — без анимации */
+html.js .no-anim, html.js .no-anim *, html.js .no-anim::after, html.js .no-anim *::after { transition: none !important; }
+
+/* номер секции: тонкая акцентная линия «прорисовывается» при появлении */
+.eyebrow .n { margin-right: 14px; }
+.eyebrow .n::after {
+  content: ""; display: inline-block; width: 28px; height: 1px; margin: 0 0 0 12px;
+  vertical-align: middle; position: relative; top: -1px; background: currentColor; opacity: 0.7;
+  transform-origin: 0 50%; transition: transform 0.9s var(--ease) 0.25s;
+}
+html.js .reveal:not(.in) .eyebrow .n::after, html.js .eyebrow.reveal:not(.in) .n::after { transform: scaleX(0); }
+
+/* ---------- 6. Фото: «шторка», медленный zoom, тонкая рамка ---------- */
+.curtain { position: relative; }
+.story .curtain { --curtain: var(--bg-alt); }
+.invest .photo-band--top { --curtain: var(--bg-alt); }
+html.js .curtain::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: var(--curtain, var(--bg)); transform-origin: 50% 0;
+  transition: transform 0.9s var(--ease-io) 0.1s;
+}
+html.js .reveal.in.curtain::after, html.js .reveal.in .curtain::after { transform: scaleY(0); }
+html.js .curtain img { transform: scale(1.08); transition: transform 0.9s var(--ease) 0.2s; }
+html.js .reveal.in.curtain img, html.js .reveal.in .curtain img { transform: none; }
+
+.gallery-grid a::after, .beach-card .ph::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(33, 30, 26, 0.07);
+}
+.tour-frame, .story-slider { box-shadow: 0 1px 0 rgba(33, 30, 26, 0.04), 0 18px 40px -28px rgba(33, 30, 26, 0.35); }
+.beach-card .ph img { transition: transform 1.2s var(--ease); }
+@media (hover: hover) {
+  .gallery-grid img { transition: transform 1.2s var(--ease); }
+  .gallery-grid a:hover img { transform: scale(1.05); }
+  .beach-card:hover .ph img { transform: scale(1.05); }
+}
+
+/* ---------- 7. Цена: цифры проявляются из-под маски ---------- */
+.num-mask { overflow: hidden; padding: 0.1em 0 0.12em; margin: -0.1em 0 -0.12em; }
+html.js .num-mask > .num-in { display: inline-block; transform: translateY(108%); transition: transform 0.9s var(--ease) 0.2s; }
+html.js .reveal.in .num-mask > .num-in { transform: none; }
+
+/* ---------- 8. Микро-детали: меню, вопросы, лайтбокс ---------- */
+.mobile-menu a.mm-link, .mobile-menu .mm-cta {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.6s var(--ease), transform 0.7s var(--ease);
+}
+body.menu-open .mobile-menu a.mm-link, body.menu-open .mobile-menu .mm-cta { opacity: 1; transform: none; }
+body.menu-open .mobile-menu > :nth-child(1) { transition-delay: 0.08s; }
+body.menu-open .mobile-menu > :nth-child(2) { transition-delay: 0.13s; }
+body.menu-open .mobile-menu > :nth-child(3) { transition-delay: 0.18s; }
+body.menu-open .mobile-menu > :nth-child(4) { transition-delay: 0.23s; }
+body.menu-open .mobile-menu > :nth-child(5) { transition-delay: 0.28s; }
+body.menu-open .mobile-menu > :nth-child(6) { transition-delay: 0.33s; }
+body.menu-open .mobile-menu > :nth-child(7) { transition-delay: 0.4s; }
+
+@keyframes vbFadeDown { from { opacity: 0; transform: translateY(-6px); } }
+.faq-item[open] .a { animation: vbFadeDown 0.6s var(--ease) backwards; }
+@media (max-width: 900px) { .buy-item[open] p { animation: vbFadeDown 0.6s var(--ease) backwards; } }
+
+@keyframes vbFade { from { opacity: 0; } }
+@keyframes vbZoomIn { from { opacity: 0; transform: scale(0.97); } }
+.lightbox.open { animation: vbFade 0.45s var(--ease) backwards; }
+.lightbox.open img { animation: vbZoomIn 0.7s var(--ease) 0.05s backwards; }
+
+/* ---------- reduced motion: всё видно сразу, ничего не движется ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js .hero-content > *, .hero h1 .wi, html.js [data-stagger] > *, html.js .curtain img,
+  html.js .num-mask > .num-in, .mobile-menu a.mm-link, .mobile-menu .mm-cta {
+    opacity: 1 !important; transform: none !important;
+  }
+  html.js .curtain::after, .hero-scroll, .btn::after { display: none !important; }
+  .hero--photo .hero-photo, .eyebrow .n::after { transform: none !important; }
+}
