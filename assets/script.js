@@ -325,7 +325,6 @@
     var outGross = document.getElementById("calc-gross");
     var outNet = document.getElementById("calc-net");
     var outYield = document.getElementById("calc-yield");
-    var outPayback = document.getElementById("calc-payback"); // есть только в старой разметке
 
     var grp = function (n) {
       return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, isEN ? "," : " ");
@@ -345,10 +344,6 @@
       outGross.textContent = thb(gross);
       outNet.textContent = thb(net);
       outYield.innerHTML = yld.toFixed(1).replace(".", isEN ? "." : ",") + '<span class="u">%</span>';
-      if (outPayback) {
-        var pb = net > 0 ? (PRICE / net).toFixed(1).replace(".", isEN ? "." : ",") : "—";
-        outPayback.innerHTML = pb + ' <span class="u">' + (isEN ? "years" : "года") + "</span>";
-      }
     };
     rRate.addEventListener("input", render);
     rOcc.addEventListener("input", render);
@@ -396,22 +391,49 @@
     var idx = 0;
     var opened = false;
 
+    var lastFocus = null;
+    var lbHistory = false;   // открыли лайтбокс → добавили запись в историю, «Назад» на телефоне закрывает его
+    lbImg.addEventListener("load", function () { lbImg.classList.remove("is-loading"); });
+    lbImg.addEventListener("error", function () { lbImg.classList.remove("is-loading"); });
+
     function show(i) {
       idx = (i + links.length) % links.length;
-      lbImg.src = links[idx].getAttribute("href");
+      var src = links[idx].getAttribute("href");
+      if (lbImg.getAttribute("src") !== src) {
+        lbImg.classList.add("is-loading");
+        lbImg.src = src;
+      }
       lbImg.alt = links[idx].querySelector("img").alt;
       lbCount.textContent = (idx + 1) + " / " + links.length;
+      /* предзагрузка соседних кадров — листание без пауз */
+      [idx + 1, idx - 1].forEach(function (j) {
+        var n = (j + links.length) % links.length;
+        var im = new Image(); im.src = links[n].getAttribute("href");
+      });
     }
     function open(i) {
+      lastFocus = document.activeElement;
       show(i);
       lb.classList.add("open");
       document.body.style.overflow = "hidden";
+      try { history.pushState({ vbLightbox: 1 }, ""); lbHistory = true; } catch (e) { lbHistory = false; }
+      var cl = lb.querySelector(".lb-close");
+      if (cl) cl.focus();
       if (!opened) { opened = true; track("gallery_open"); }
     }
-    function close() {
+    function hide() {
       lb.classList.remove("open");
       document.body.style.overflow = "";
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
+    function close() {
+      if (!lb.classList.contains("open")) return;
+      hide();
+      if (lbHistory) { lbHistory = false; history.back(); }
+    }
+    window.addEventListener("popstate", function () {
+      if (lb.classList.contains("open")) { lbHistory = false; hide(); }
+    });
 
     links.forEach(function (a, i) {
       a.addEventListener("click", function (e) { e.preventDefault(); open(i); });

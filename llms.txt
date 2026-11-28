@@ -13,15 +13,20 @@
 - Parking: covered, 2 cars · Sold furnished
 - Title: Freehold (Chanote), the highest form of land title in Thailand; title history
   traced to 1955; no encumbrances on record
-- Zoning: building height in the area limited to 6 metres
+- Zoning: building height in the area limited to 6 metres (the buyer's lawyer confirms this
+  against the current regulations)
 - Location: Rawai, Mueang Phuket, Phuket, Thailand — 5 minutes (about 1.6 km) to Nai Harn Beach
 - Price: 17,000,000 THB (≈ USD 520,000) · 57,707 THB per m² of house
+  (17,000,000 ÷ 294.59 m² on the documents); median for 14 listings of comparable
+  3-bedroom pool villas in Rawai and Nai Harn: 68,000 THB per m² (FazWaz, 28 Nov 2026)
 - Sold: directly by the owner
 
 ## Rental income
 - The villa is let now. Existing bookings are kept or moved to other villas, as the buyer prefers.
-- Guide: around 8% a year against the price. Formula: nightly rate × 365 × occupancy × 54%
-  (the share left after management and running costs), before tax.
+- Guide yield: around 8% a year on the asking price, as a calculation. Formula:
+  nightly rate × 365 × occupancy × 54% (the share left after management and running
+  costs — an assumption), before tax. Default example ฿9,500 a night at 73% occupancy
+  is an assumption, not last year's actuals.
 - Income depends on the season and on management and is not a guarantee; actual rental
   figures are shown at a meeting.
 
