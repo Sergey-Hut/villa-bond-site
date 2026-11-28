@@ -11,49 +11,113 @@
     } catch (e) { /* noop */ }
   }
   window.vbTrack = track;
-
-  /* Стандартное событие Contact для Meta при клике в WhatsApp */
-  function trackWa(placement) {
-    try { if (typeof fbq === "function") fbq("track", "Contact"); } catch (e) {}
-    track("wa_click", { placement: placement });
+  function fbStd(name) {
+    try { if (typeof fbq === "function") fbq("track", name); } catch (e) {}
   }
 
+  var WA_NUMBER = "6282147551770";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/02e9a85a1f893f216bf2fc1fc7c74fa6";
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- UTM: запоминаем источник на сессию ----------
+     Сохраняем utm_source/utm_medium/utm_campaign/utm_content/fbclid при заходе,
+     дописываем короткую метку в конец WhatsApp-сообщений («[src: fb/uk-video1]»)
+     и отправляем скрытыми полями вместе с заявкой на звонок. */
+  var UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "fbclid"];
+  function readUtm() {
+    var data = {};
+    try { data = JSON.parse(sessionStorage.getItem("vb_utm") || "{}") || {}; } catch (e) { data = {}; }
+    var fresh = {}, found = false;
+    try {
+      var qs = new URLSearchParams(location.search);
+      UTM_KEYS.forEach(function (k) {
+        var v = qs.get(k);
+        if (v) { fresh[k] = v.slice(0, 120); found = true; }
+      });
+    } catch (e) {}
+    if (found) {
+      data = fresh;
+      try { sessionStorage.setItem("vb_utm", JSON.stringify(data)); } catch (e) {}
+    }
+    return data;
+  }
+  var utm = readUtm();
+  function utmPart(v) {
+    return String(v || "").toLowerCase().replace(/[^a-z0-9_.\-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 28);
+  }
+  function utmLabel() {
+    var src = utmPart(utm.utm_source) || (utm.fbclid ? "fb" : "");
+    var tag = utmPart(utm.utm_content) || utmPart(utm.utm_campaign);
+    var parts = [src, tag].filter(Boolean);
+    return parts.length ? "[src: " + parts.join("/") + "]" : "";
+  }
+  function waUrl(text) {
+    var label = utmLabel();
+    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text + (label ? " " + label : ""));
+  }
+  /* дописываем метку в уже размеченные ссылки wa.me (prefill задан в HTML) */
+  (function tagWaLinks() {
+    var label = utmLabel();
+    if (!label) return;
+    document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+      var href = a.getAttribute("href");
+      if (!/[?&]text=/.test(href)) return;
+      a.setAttribute("href", href.replace(/([?&]text=)([^&#]*)/, function (m, k, v) {
+        return k + v + encodeURIComponent(" " + label);
+      }));
+    });
+  })();
+
+  /* ---------- Meta: Contact — на клик в WhatsApp / Telegram (одно событие на клик) ---------- */
   document.querySelectorAll("[data-wa]").forEach(function (el) {
-    el.addEventListener("click", function () { trackWa(el.getAttribute("data-wa")); });
+    el.addEventListener("click", function () {
+      fbStd("Contact");
+      track("wa_click", { placement: el.getAttribute("data-wa") });
+    });
   });
   document.querySelectorAll("[data-tg]").forEach(function (el) {
     el.addEventListener("click", function () {
-      try { if (typeof fbq === "function") fbq("track", "Contact"); } catch (e) {}
+      fbStd("Contact");
       track("tg_click", { placement: el.getAttribute("data-tg") });
     });
   });
 
-  /* ---------- Header on scroll + progress bar ---------- */
+  /* ---------- Header on scroll + progress bar + плавающая кнопка WhatsApp ----------
+     Плавающую кнопку показываем после hero и прячем, когда на экране уже есть
+     CTA-кнопка секции, квиз или футер — чтобы не было двух кнопок сразу. */
   var header = document.querySelector(".header");
   var stickyWa = document.querySelector(".sticky-wa");
-  var toTop = document.querySelector(".to-top");
   var hero = document.querySelector(".hero");
   var progress = document.querySelector(".scroll-progress");
+  var ctaOnScreen = 0;
   function onScroll() {
     var y = window.scrollY;
     if (header) header.classList.toggle("scrolled", y > 40);
     var past = hero ? y > hero.offsetHeight * 0.7 : y > 600;
-    if (stickyWa) stickyWa.classList.toggle("visible", past);
-    if (toTop) toTop.classList.toggle("visible", past);
+    if (stickyWa) stickyWa.classList.toggle("visible", past && ctaOnScreen === 0);
     if (progress) {
       var docH = document.documentElement.scrollHeight - window.innerHeight;
       progress.style.width = (docH > 0 ? (y / docH) * 100 : 0) + "%";
     }
   }
+  if (stickyWa && "IntersectionObserver" in window) {
+    var ctaSeen = [];
+    var ctaObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var i = ctaSeen.indexOf(en.target);
+        if (en.isIntersecting && i < 0) ctaSeen.push(en.target);
+        if (!en.isIntersecting && i >= 0) ctaSeen.splice(i, 1);
+      });
+      ctaOnScreen = ctaSeen.length;
+      onScroll();
+    }, { rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll("section .btn[data-wa], section .btn[data-tg], [data-quiz], .footer").forEach(function (el) {
+      if (!el.closest(".hero")) ctaObserver.observe(el);
+    });
+  }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
   onScroll();
-  if (toTop) {
-    toTop.addEventListener("click", function () {
-      var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
-    });
-  }
 
   /* ---------- Mobile menu ---------- */
   var navToggle = document.querySelector(".nav-toggle");
@@ -104,7 +168,6 @@
   }
 
   /* ---------- Count-up numbers (facts grid) ---------- */
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var isEnPage = (document.documentElement.lang || "ru").slice(0, 2) === "en";
   function fmtNum(n, dec) {
     var s = n.toFixed(dec);
@@ -138,28 +201,37 @@
     }
   }
 
-  /* ---------- Hero video: постер = LCP, видео тянем только когда можно ----------
-     В разметке video без autoplay и с preload="none": постер закрывает кадр,
-     трафик не тратится до решения ниже. На быстром соединении включаем загрузку и play. */
+  /* ---------- Hero video ----------
+     v18: фон hero — фото (LCP). Видео с data-src подгружаем только на экранах шире 768px
+     и не на медленном соединении; на мобильном тег video удаляем — файл не скачивается.
+     Старая разметка (video с <source> и autoplay) работает как раньше. */
   var heroVideo = document.querySelector(".hero-media video");
   if (heroVideo) {
     var conn = navigator.connection || {};
     var slow = conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "");
+    var lazySrc = heroVideo.getAttribute("data-src");
+    var smallScreen = window.matchMedia("(max-width: 768px)").matches;
     var tryPlay = function () {
       if (!heroVideo.paused) return;
       var p = heroVideo.play();
       if (p && p.catch) p.catch(function () {});
     };
-    if (!slow) {
+    if (lazySrc && (smallScreen || slow || reducedMotion)) {
+      heroVideo.parentNode.removeChild(heroVideo);
+    } else if (!slow) {
+      if (lazySrc) {
+        heroVideo.addEventListener("playing", function () { heroVideo.classList.add("is-playing"); });
+        heroVideo.src = lazySrc;
+        heroVideo.load();
+      }
       tryPlay();                                          // сразу при загрузке
       ["loadeddata", "canplay", "canplaythrough"].forEach(function (ev) {
         heroVideo.addEventListener(ev, tryPlay);          // повтор, как только данные видео готовы
       });
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") tryPlay(); // повтор, когда вкладка стала активной
+        if (document.visibilityState === "visible") tryPlay();
       });
-      // Тихий фолбэк (без кнопки): старт при первом жесте — нужно для iOS Low Power Mode,
-      // где ОС запрещает автозапуск, но разрешает воспроизведение по действию пользователя.
+      // Тихий фолбэк: старт при первом жесте (iOS Low Power Mode запрещает автозапуск)
       var kick = function () { tryPlay(); };
       var kickEvents = ["touchend", "click", "pointerup", "keydown"];
       kickEvents.forEach(function (ev) { window.addEventListener(ev, kick, { passive: true }); });
@@ -236,14 +308,14 @@
     });
   }
 
-  /* ---------- Investment calculator (аренда → окупаемость) ----------
-     Модель: net = 54% от валового (техническое допущение калькулятора).
-     Окупаемость и доходность считаем на цену продажи (то, что платит покупатель). */
+  /* ---------- Калькулятор аренды ----------
+     Формула (показана пользователю под калькулятором):
+     ставка за ночь × 365 × загрузка × 54% = доход в год после расходов;
+     доходность = этот доход ÷ цена. Значения по умолчанию задаются в HTML (value у ползунков). */
   var calc = document.querySelector(".calc");
   if (calc) {
     var PRICE = parseFloat(calc.getAttribute("data-price")) || 17000000; // THB
     var NET_RATIO = 0.54;
-    var THB_USD = 33.3;
     var isEN = (document.documentElement.lang || "ru").slice(0, 2) === "en";
 
     var rRate = document.getElementById("calc-rate");
@@ -253,39 +325,35 @@
     var outGross = document.getElementById("calc-gross");
     var outNet = document.getElementById("calc-net");
     var outYield = document.getElementById("calc-yield");
-    var outPayback = document.getElementById("calc-payback");
+    var outPayback = document.getElementById("calc-payback"); // есть только в старой разметке
 
-    function grp(n) {
-      /* группировка тысяч тонкой шпацией */
-      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, isEN ? "," : " ");
-    }
-    function yearsWord(n) {
-      if (isEN) return n === 1 ? "year" : "years";
-      /* payback всегда дробное (toFixed(1)) → всегда родительный ед. ч. «года» */
-      return "года";
-    }
-    function render() {
+    var grp = function (n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, isEN ? "," : " ");
+    };
+    var thb = function (n) { return isEN ? "฿" + grp(n) : grp(n) + " ฿"; };
+    var render = function () {
       var rate = +rRate.value;          // THB / ночь
       var occ = +rOcc.value;            // %
       var gross = rate * 365 * (occ / 100);
       var net = gross * NET_RATIO;
       var yld = (net / PRICE) * 100;
-      var payback = net > 0 ? PRICE / net : 0;
 
-      outRate.textContent = "฿" + grp(rate);
+      outRate.textContent = thb(rate);
       outOcc.textContent = occ + "%";
       rRate.setAttribute("aria-valuetext", outRate.textContent);
       rOcc.setAttribute("aria-valuetext", outOcc.textContent);
-      outGross.innerHTML = "฿" + grp(gross) + ' <span class="u">≈ $' + grp(gross / THB_USD) + "</span>";
-      outNet.innerHTML = "฿" + grp(net) + ' <span class="u">≈ $' + grp(net / THB_USD) + "</span>";
+      outGross.textContent = thb(gross);
+      outNet.textContent = thb(net);
       outYield.innerHTML = yld.toFixed(1).replace(".", isEN ? "." : ",") + '<span class="u">%</span>';
-      var pb = payback.toFixed(1).replace(".", isEN ? "." : ",");
-      outPayback.innerHTML = pb + ' <span class="u">' + yearsWord(payback) + "</span>";
-    }
+      if (outPayback) {
+        var pb = net > 0 ? (PRICE / net).toFixed(1).replace(".", isEN ? "." : ",") : "—";
+        outPayback.innerHTML = pb + ' <span class="u">' + (isEN ? "years" : "года") + "</span>";
+      }
+    };
     rRate.addEventListener("input", render);
     rOcc.addEventListener("input", render);
     var calcTracked = false;
-    function trackCalcOnce() { if (!calcTracked) { calcTracked = true; track("calc_used"); } }
+    var trackCalcOnce = function () { if (!calcTracked) { calcTracked = true; track("calc_used"); } };
     rRate.addEventListener("change", trackCalcOnce);
     rOcc.addEventListener("change", trackCalcOnce);
     render();
@@ -374,111 +442,115 @@
     }, { passive: true });
   }
 
-  /* ---------- Форма: успех после редиректа ?sent=1 ----------
-     Lead/form_submit трекаем ЗДЕСЬ (страница уже загружена — пиксель точно доедет),
-     а не на submit (там POST-навигация обрывает запрос). Защита от повторов:
-     флаг в sessionStorage + чистка URL, чтобы F5/закладка не накручивали конверсии. */
-  if (/[?&]sent=1/.test(location.search)) {
-    var ok = document.querySelector(".form-ok");
-    if (ok) {
-      ok.classList.add("show");
-      document.getElementById("contact") &&
-        document.getElementById("contact").scrollIntoView();
-    }
-    var alreadyCounted = false;
-    try { alreadyCounted = sessionStorage.getItem("vb_sent") === "1"; } catch (e) {}
-    if (!alreadyCounted) {
-      try { sessionStorage.setItem("vb_sent", "1"); } catch (e) {}
-      try { if (typeof fbq === "function") fbq("track", "Lead"); } catch (e) {}
-      track("form_submit");
-    }
-    /* убрать ?sent=1 из адресной строки, оставив якорь #contact */
-    try { history.replaceState(null, "", location.pathname + "#contact"); } catch (e) {}
+  /* ---------- «Покупка в Таиланде»: на десктопе все пункты раскрыты, на мобиле — аккордеон ---------- */
+  var buyItems = document.querySelectorAll(".buy-item");
+  if (buyItems.length) {
+    var buyMq = window.matchMedia("(min-width: 901px)");
+    var syncBuy = function () {
+      buyItems.forEach(function (d) { if (buyMq.matches) d.setAttribute("open", ""); else d.removeAttribute("open"); });
+    };
+    syncBuy();
+    if (buyMq.addEventListener) buyMq.addEventListener("change", syncBuy);
   }
-  /* ---------- Форма: AJAX-отправка с гарантированным WhatsApp-фолбэком ----------
-     Приоритет — email через FormSubmit. Если он завис/упал (500/524/таймаут) —
-     форма САМА открывает WhatsApp с уже подставленными данными, чтобы лид
-     не потерялся никогда. Успех → страница «Спасибо» (там же считается конверсия). */
-  var form = document.querySelector(".form form");
-  var formLoadedAt = Date.now();
-  if (form) {
-    var isRu = document.documentElement.lang === "ru";
-    var thanksUrl = location.origin + "/" + (isRu ? "thanks-ru.html" : "thanks.html");
-    var WA_NUMBER = "6282147551770";
 
-    /* no-JS / ошибка обработчика: нативный POST хотя бы редиректит на «Спасибо» */
-    var nextField = form.querySelector('input[name="_next"]');
-    if (nextField) nextField.value = thanksUrl;
+  /* ---------- Квиз (v18): 2 вопроса → WhatsApp с ответами или заявка на звонок ----------
+     На странице может быть несколько квизов ([data-quiz]) — каждый работает независимо.
+     Заявка на звонок: проверяем ответ FormSubmit. Успех → «Спасибо» + Lead (один раз за сессию).
+     Ошибка/таймаут → НЕ показываем «Отправлено», а открываем WhatsApp с теми же ответами. */
+  var leadSent = false;
+  try { leadSent = sessionStorage.getItem("vb_lead") === "1"; } catch (e) {}
+  function trackLeadOnce(via) {
+    track("form_submit", { via: via });
+    if (leadSent) return;
+    leadSent = true;
+    try { sessionStorage.setItem("vb_lead", "1"); } catch (e) {}
+    fbStd("Lead");
+  }
+  function openWhatsApp(url) {
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) {}
+    if (!w) window.location.href = url;   // всплывающее окно заблокировано — открываем в этой вкладке
+  }
 
-    var submitBtn = form.querySelector('button[type="submit"]');
-    var btnLabel = submitBtn ? submitBtn.textContent : "";
+  document.querySelectorAll("[data-quiz]").forEach(function (quiz) {
+    var ru = quiz.getAttribute("data-lang") === "ru";
+    var place = quiz.getAttribute("data-place") || "main";
+    var qa = {};
+    var T = ru ? {
+      wa: function () { return "Здравствуйте! Интересует Villa Bond. Планирую: " + (qa.goal || "-") + ". Срок покупки: " + (qa.when || "-") + ". Хочу договориться о показе."; },
+      sending: "Отправляем…", sent: "Отправлено ✓", call: "Свяжитесь со мной",
+      subject: "Запрос звонка — Villa Bond (квиз)", name: "Запрос звонка (квиз)",
+      msg: function () { return "Цель: " + (qa.goal || "-") + "; срок: " + (qa.when || "-"); }
+    } : {
+      wa: function () { return "Hi! I'm interested in Villa Bond. Purpose: " + (qa.goal || "-") + ". Timeline: " + (qa.when || "-") + ". I'd like to arrange a viewing."; },
+      sending: "Sending…", sent: "Sent ✓", call: "Contact me",
+      subject: "Call request — Villa Bond (quiz)", name: "Call request (quiz)",
+      msg: function () { return "Purpose: " + (qa.goal || "-") + "; timeline: " + (qa.when || "-"); }
+    };
+    var waBtn = quiz.querySelector(".q-wa");
+    var callBtn = quiz.querySelector(".q-call-btn, #q-call-btn");
+    var phone = quiz.querySelector(".q-phone, #q-phone");
+    var okMsg = quiz.querySelector(".form-ok");
+    var errMsg = quiz.querySelector(".form-err");
+    if (callBtn && callBtn.textContent) T.call = callBtn.textContent;
 
-    function val(sel) {
-      var el = form.querySelector(sel);
-      return el && el.value ? el.value.trim() : "";
+    function qShow(n) {
+      quiz.querySelectorAll(".q-step").forEach(function (st) {
+        st.hidden = st.getAttribute("data-step") !== String(n);
+      });
+      if (n === 3 && waBtn) waBtn.href = waUrl(T.wa());
+      track("quiz_step", { step: n, place: place });
     }
+    quiz.querySelectorAll(".q-opt").forEach(function (b) {
+      b.addEventListener("click", function () {
+        qa[b.getAttribute("data-q")] = b.getAttribute("data-v");
+        qShow(b.closest(".q-step").getAttribute("data-step") === "1" ? 2 : 3);
+      });
+    });
+    /* клик «в WhatsApp» из квиза = Contact (вешается выше по data-wa) + цель quiz_wa; Lead здесь не шлём */
+    if (waBtn) waBtn.addEventListener("click", function () { track("quiz_wa", { place: place }); });
 
-    function whatsappFallback(name, phone, msg) {
-      var text = isRu
-        ? "Здравствуйте! Пишу с сайта Villa Bond.\nИмя: " + name + "\nТелефон: " + phone + (msg ? "\nВопрос: " + msg : "")
-        : "Hi! I'm writing from the Villa Bond website.\nName: " + name + "\nPhone: " + phone + (msg ? "\nQuestion: " + msg : "");
-      var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
-      track("form_submit", { via: "wa_fallback" });          // лид реален, считаем как форму — не задваиваем с wa_click
-      setTimeout(function () { location.href = url; }, 150); // даём метрике время уйти до перехода
-    }
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-
-      /* honeypot заполнен → бот: тихо уводим на «Спасибо», ничего не отправляя */
-      var honey = form.querySelector('input[name="_honey"]');
-      /* человек не заполняет имя+телефон быстрее 4 с после загрузки страницы */
-      if ((honey && honey.value) || Date.now() - formLoadedAt < 4000) {
-        try { sessionStorage.setItem("vb_bot", "1"); } catch (e) {}
-        location.href = thanksUrl;
-        return;
-      }
-
-      var name = val('[name="name"]');
-      var phone = val('[name="phone"]');
-      var msg = val('[name="message"]');
-      if (!name || !phone) {
-        if (form.reportValidity) form.reportValidity();
-        return;
-      }
-
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = isRu ? "Отправляем…" : "Sending…";
-      }
+    if (!callBtn) return;
+    callBtn.addEventListener("click", function () {
+      var val = phone && phone.value ? phone.value.trim() : "";
+      if (val.replace(/\D/g, "").length < 7) { if (phone) phone.focus(); return; }
+      if (okMsg) okMsg.classList.remove("show");
+      if (errMsg) errMsg.classList.remove("show");
+      callBtn.disabled = true;
+      callBtn.textContent = T.sending;
 
       var done = false;
-      var ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 9000);
-
-      function fail() {
-        if (done) return; done = true;
-        clearTimeout(timer);
-        whatsappFallback(name, phone, msg);   // лид не теряется
-      }
+      var ctrl = "AbortController" in window ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); fail(); }, 9000);
       function ok() {
-        if (done) return; done = true;
-        clearTimeout(timer);
-        location.href = thanksUrl;             // конверсия считается на «Спасибо»
+        if (done) return; done = true; clearTimeout(timer);
+        if (okMsg) okMsg.classList.add("show");
+        callBtn.textContent = T.sent;
+        trackLeadOnce("quiz_call");
+      }
+      function fail() {
+        if (done) return; done = true; clearTimeout(timer);
+        callBtn.disabled = false;
+        callBtn.textContent = T.call;
+        if (errMsg) errMsg.classList.add("show");
+        track("quiz_call_failed", { place: place });
+        var url = waUrl(T.wa());
+        if (waBtn) waBtn.href = url;
+        setTimeout(function () { openWhatsApp(url); }, 900);   // даём прочитать сообщение об ошибке
       }
 
       var payload = {
-        name: name, phone: phone, message: msg,
-        _subject: val('[name="_subject"]') || "Villa Bond website enquiry",
-        _honey: "", vb_dwell_sec: Math.round((Date.now() - formLoadedAt) / 1000),
-        _captcha: "false", _template: "table"
+        name: T.name, phone: val, message: T.msg(),
+        _subject: T.subject, _template: "table", _honey: "",
+        page: location.pathname, quiz_place: place
       };
+      UTM_KEYS.forEach(function (k) { if (utm[k]) payload[k] = utm[k]; });
 
-      fetch("https://formsubmit.co/ajax/02e9a85a1f893f216bf2fc1fc7c74fa6", {
+      fetch(FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(payload),
-        signal: ctrl.signal
+        signal: ctrl ? ctrl.signal : undefined
       })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(function (j) {
@@ -487,58 +559,6 @@
         })
         .catch(function () { fail(); });
     });
-  }
-
-  /* ---------- Квиз (v17): 2 вопроса -> WhatsApp с ответами или заявка на звонок ---------- */
-  var quiz = document.querySelector("[data-quiz]");
-  if (quiz) {
-    var qLang = quiz.getAttribute("data-lang") === "ru" ? "ru" : "en";
-    var qa = {};
-    function qShow(n) {
-      quiz.querySelectorAll(".q-step").forEach(function (st) {
-        st.hidden = st.getAttribute("data-step") !== String(n);
-      });
-      if (n === 3) {
-        var base = qLang === "ru"
-          ? "Здравствуйте! Интересует Villa Bond. Цель: " + (qa.goal || "-") + ", срок: " + (qa.when || "-") + ". Пришлите планировку, фото и расчёт аренды."
-          : "Hi! Interested in Villa Bond. Purpose: " + (qa.goal || "-") + ", timeline: " + (qa.when || "-") + ". Please send the floor plan, photos and rental figures.";
-        var waBtn = quiz.querySelector(".q-wa");
-        if (waBtn) waBtn.href = "https://wa.me/6282147551770?text=" + encodeURIComponent(base);
-      }
-      track("quiz_step", { step: n });
-    }
-    quiz.querySelectorAll(".q-opt").forEach(function (b) {
-      b.addEventListener("click", function () {
-        qa[b.getAttribute("data-q")] = b.getAttribute("data-v");
-        qShow(b.closest(".q-step").getAttribute("data-step") === "1" ? 2 : 3);
-      });
-    });
-    var waQ = quiz.querySelector(".q-wa");
-    if (waQ) waQ.addEventListener("click", function () { track("form_submit", { via: "quiz_wa" }); });
-    var callBtn = document.getElementById("q-call-btn");
-    if (callBtn) callBtn.addEventListener("click", function () {
-      var ph = document.getElementById("q-phone");
-      var val = ph && ph.value ? ph.value.trim() : "";
-      if (val.replace(/\D/g, "").length < 7) { if (ph) ph.focus(); return; }
-      callBtn.disabled = true;
-      callBtn.textContent = qLang === "ru" ? "Отправляем…" : "Sending…";
-      fetch("https://formsubmit.co/ajax/02e9a85a1f893f216bf2fc1fc7c74fa6", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ name: "Запрос звонка (квиз)", phone: val,
-          message: "Цель: " + (qa.goal || "-") + "; срок: " + (qa.when || "-"),
-          _subject: qLang === "ru" ? "Запрос звонка — Villa Bond (квиз)" : "Call request — Villa Bond (quiz)",
-          _template: "table", _honey: "" })
-      }).then(function (r) { return r.json(); }).then(function () {
-        var ok = quiz.querySelector(".form-ok"); if (ok) ok.classList.add("show");
-        callBtn.textContent = qLang === "ru" ? "Отправлено ✓" : "Sent ✓";
-        try { if (typeof fbq === "function") fbq("track", "Lead"); } catch (e) {}
-        track("form_submit", { via: "quiz_call" });
-      }).catch(function () {
-        callBtn.disabled = false;
-        callBtn.textContent = qLang === "ru" ? "Перезвоните мне" : "Request a call back";
-      });
-    });
-  }
+  });
 
 })();
