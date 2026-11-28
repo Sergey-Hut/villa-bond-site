@@ -1144,9 +1144,9 @@ body, .story, .invest, .location, .invest + .location, .faq, .reviews-sec + .faq
 
 /* ---------- 2. Шапка: «стекло» при прокрутке + прогресс-линия на transform ---------- */
 .header.scrolled {
-  background: rgba(250, 247, 242, 0.88);
-  -webkit-backdrop-filter: saturate(1.4) blur(18px);
-  backdrop-filter: saturate(1.4) blur(18px);
+  background: rgba(250, 247, 242, 0.96);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .header.scrolled { background: rgba(250, 247, 242, 0.96); }

@@ -58,7 +58,9 @@
     "border-radius:2px;cursor:pointer;border:1px solid rgba(250,247,242,.55);background:transparent;color:#FAF7F2}" +
     ".cc button.cc-yes{background:#FAF7F2;color:#211E1A;border-color:#FAF7F2}" +
     ".cc button:focus-visible{outline:2px solid #BC5B39;outline-offset:2px}" +
-    "@media(max-width:640px){.cc-in{padding:12px 16px 14px;gap:10px}.cc p{flex-basis:100%}.cc-btns{width:100%}.cc button{flex:1}}";
+    "@media(max-width:640px){.cc{left:12px;right:12px;bottom:12px;border-radius:4px}.cc-in{padding:12px 14px;gap:10px}.cc p{flex-basis:100%;font-size:13px}.cc-btns{width:100%}.cc button{flex:1;min-width:0}}" +
+    ".cc{animation:ccIn .6s cubic-bezier(.16,1,.3,1) both}@keyframes ccIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
+    "@media(prefers-reduced-motion:reduce){.cc{animation:none}}";
 
   var banner = null;
   function hideBanner() {
@@ -76,8 +78,7 @@
     banner.setAttribute("role", "region");
     banner.setAttribute("aria-label", "Cookie consent");
     banner.innerHTML =
-      '<div class="cc-in"><p>We use analytics cookies (Google Analytics, Meta Pixel, Yandex Metrica) to see how this site is used. ' +
-      'They load only if you accept. <a href="privacy.html">Privacy policy</a></p>' +
+      '<div class="cc-in"><p>We use analytics cookies only if you accept. <a href="privacy.html">Privacy policy</a></p>' +
       '<div class="cc-btns"><button type="button" class="cc-no">Decline</button>' +
       '<button type="button" class="cc-yes">Accept</button></div></div>';
     d.body.appendChild(banner);
@@ -97,7 +98,7 @@
   if (choice === "granted") loadTrackers();
 
   function init() {
-    if (choice !== "granted" && choice !== "denied") showBanner();
+    if (choice !== "granted" && choice !== "denied") setTimeout(showBanner, 3000);
     var links = d.querySelectorAll("[data-cookie-settings]");
     for (var i = 0; i < links.length; i++) {
       links[i].addEventListener("click", function (e) { e.preventDefault(); showBanner(); });
