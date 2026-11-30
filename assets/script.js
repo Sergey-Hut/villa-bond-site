@@ -17,7 +17,8 @@
   }
 
   var WA_NUMBER = "6282147551770";
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/02e9a85a1f893f216bf2fc1fc7c74fa6";
+  var FORM_ENDPOINT = "https://villa-bond-leads.sergey-hat-banya.workers.dev/"; /* заявка -> Telegram + почта */
+  var FORM_ENDPOINT_BACKUP = "https://formsubmit.co/ajax/02e9a85a1f893f216bf2fc1fc7c74fa6"; /* запасной путь, если Worker недоступен */
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Рекламные метки: запоминаем источник на сессию ----------
@@ -713,17 +714,22 @@
       quiz.querySelectorAll("input.q-utm").forEach(function (h) { if (h.value) payload[h.name] = h.value; });
 
       try {
-        fetch(FORM_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload),
-          signal: ctrl ? ctrl.signal : undefined
-        })
-          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-          .then(function (j) {
-            if (j && (j.success === "true" || j.success === true)) ok();
-            else fail("rejected");
+        var send = function (url) {
+          return fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl ? ctrl.signal : undefined
           })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (j) {
+              if (j && (j.success === "true" || j.success === true)) return true;
+              return Promise.reject("rejected");
+            });
+        };
+        send(FORM_ENDPOINT)
+          .catch(function () { return send(FORM_ENDPOINT_BACKUP); })
+          .then(function () { ok(); })
           .catch(function () { fail("error"); });
       } catch (e) { fail("error"); }
     });
