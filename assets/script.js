@@ -381,11 +381,19 @@
         media.autoplay = true;
         media.playsInline = true;
       }
-      media.style.width = "100%";
-      media.style.aspectRatio = "16 / 9";
+      var vertical = !yt && tour.getAttribute("data-vertical");
       media.style.display = "block";
+      if (vertical) {
+        tour.classList.add("is-vertical");
+      } else {
+        media.style.width = "100%";
+        media.style.aspectRatio = "16 / 9";
+      }
       tour.innerHTML = "";
       tour.appendChild(media);
+      if (vertical && tour.scrollIntoView) {
+        try { tour.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+      }
       tour.style.cursor = "default";
       tour.removeAttribute("role");
       tour.removeAttribute("tabindex");
