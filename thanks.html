@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thank you — Villa Bond</title>
+  <title>Thank you — request received | Villa Bond</title>
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://villabondphuket.com/thanks.html">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -38,33 +38,36 @@
     .steps li::before{content:counter(s);position:absolute;left:4px;top:14px;font-size:13px;font-weight:500;letter-spacing:.1em;color:var(--accent)}
     @media(max-width:520px){.brand{position:absolute}body{justify-content:flex-start;padding-top:110px}.cta{flex-direction:column;align-self:stretch}}
     .legal{margin-top:28px;font-size:14px}.legal a{color:var(--mute);text-underline-offset:3px;display:inline-block;padding:12px 6px}
+      .back{display:inline-block;margin-top:22px;font-size:15px;color:var(--ink);text-underline-offset:4px;padding:10px 6px}
+    .back:hover{color:var(--accent-d)}
+    .btn-dark{background:var(--ink);color:var(--white)}
+    .btn-dark:hover{background:#000}
   </style>
-  <!-- Analytics (GA4, Yandex Metrica, Meta Pixel — PageView only) load via consent.js and only if the visitor
-       accepted cookies. Lead is counted on the main page when the quiz is sent successfully, not here. -->
-  <script src="assets/consent.js?v=1" defer></script>
+  <!-- Analytics (GA4, Yandex Metrica, Meta Pixel) load via consent.js and only if the visitor accepted cookies.
+       Lead is sent by script.js once, and only after a successful quiz request (sessionStorage flag). -->
+  <script src="assets/consent.js?v=2" defer></script>
+  <script src="assets/script.js?v=23" defer></script>
 </head>
-<body>
+<body data-thanks>
   <a class="brand" href="/">Villa Bond<small>Rawai · Phuket</small></a>
 
   <div class="check" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>
   </div>
-  <h1>Thank you. We have your request</h1>
-  <p>We'll message you on WhatsApp. We reply within 2 hours.</p>
-  <ol class="steps">
-    <li>We send the video tour, photos and answers on the documents.</li>
-    <li>We arrange a viewing, on site or by video call.</li>
-    <li>The documents go to your lawyer, before any deposit.</li>
-  </ol>
+  <h1>Thank you! Request received</h1>
+  <p>We'll reply personally as soon as we see your message.</p>
 
   <div class="cta">
-    <a class="btn btn-primary" href="https://wa.me/6282147551770?text=Hello%2C%20I%27ve%20just%20sent%20a%20request%20about%20Villa%20Bond.%20Could%20we%20continue%20here%3F" target="_blank" rel="noopener" onclick="try{fbq('track','Contact')}catch(e){}">
+    <a class="btn btn-primary" href="https://wa.me/6282147551770?text=Hello%2C%20I%27m%20writing%20after%20sending%20a%20request%20on%20the%20Villa%20Bond%20site.%20Could%20we%20continue%20here%3F" target="_blank" rel="noopener" data-wa="thanks">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .6l-.4.6-.5.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .2 0 .7-.2 1Z"/></svg>
-      Message on WhatsApp now
+      Message on WhatsApp
     </a>
-    <a class="btn btn-ghost" href="/#tour">Watch the villa video</a>
-    <a class="btn btn-ghost" href="/">Back to the site</a>
+    <a class="btn btn-dark" href="https://t.me/VillaBondPhuket" target="_blank" rel="noopener" data-tg="thanks">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      Message on Telegram
+    </a>
   </div>
+  <a class="back" href="/">← Back to the site</a>
   <p class="legal"><a href="privacy.html">Privacy policy</a></p>
 </body>
 </html>

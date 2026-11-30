@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Спасибо — Villa Bond</title>
+  <title>Спасибо — заявка получена | Villa Bond</title>
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://villabondphuket.com/thanks-ru.html">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -38,45 +38,55 @@
     .steps li::before{content:counter(s);position:absolute;left:4px;top:14px;font-size:13px;font-weight:500;letter-spacing:.1em;color:var(--accent)}
     @media(max-width:520px){.brand{position:absolute}body{justify-content:flex-start;padding-top:110px}.cta{flex-direction:column;align-self:stretch}}
     .legal{margin-top:28px;font-size:14px}.legal a{color:var(--mute);text-underline-offset:3px;display:inline-block;padding:12px 6px}
+      .back{display:inline-block;margin-top:22px;font-size:15px;color:var(--ink);text-underline-offset:4px;padding:10px 6px}
+    .back:hover{color:var(--accent-d)}
+    .btn-dark{background:var(--ink);color:var(--white)}
+    .btn-dark:hover{background:#000}
   </style>
-  <!-- Google tag (GA4) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WYLB90MZLW"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WYLB90MZLW');</script>
-  <!-- Yandex Metrika -->
-  <script type="text/javascript">(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(110533890,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true});</script>
-  <!-- Meta Pixel: только PageView. Lead считается на сайте в момент успешной отправки квиза (без дублей) -->
+  <!-- Счётчики: Meta Pixel 2826206017574710, GA4 G-WYLB90MZLW, Яндекс.Метрика 110533890 (с Вебвизором).
+       Не загружаются, если посетитель ранее нажал «Decline» на английской версии (localStorage vb_consent = "denied"). -->
   <script>
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-  document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '2826206017574710'); fbq('track', 'PageView');
+  (function(w,d){
+    var c=null; try{c=w.localStorage.getItem("vb_consent")}catch(e){}
+    if(c==="denied") return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(w,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+    w.fbq('init','2826206017574710'); w.fbq('track','PageView');
+    var g=d.createElement('script'); g.async=true; g.src='https://www.googletagmanager.com/gtag/js?id=G-WYLB90MZLW'; d.head.appendChild(g);
+    w.dataLayer=w.dataLayer||[]; w.gtag=function(){w.dataLayer.push(arguments);}; w.gtag('js',new Date()); w.gtag('config','G-WYLB90MZLW');
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+    m[i].l=1*new Date();for(var j=0;j<e.scripts.length;j++){if(e.scripts[j].src===r){return;}}
+    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(w,d,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+    w.ym(110533890,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+    w.VB_YM_ID=110533890;
+  })(window,document);
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2826206017574710&ev=PageView&noscript=1"/></noscript>
+  <noscript><div><img src="https://mc.yandex.ru/watch/110533890" style="position:absolute;left:-9999px" alt="" /></div></noscript>
+  <script src="assets/script.js?v=23" defer></script>
 </head>
-<body>
+<body data-thanks>
   <a class="brand" href="/ru.html">Villa Bond<small>Раваи · Пхукет</small></a>
 
   <div class="check" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>
   </div>
-  <h1>Спасибо. Запрос получили</h1>
-  <p>Напишем вам в WhatsApp. Отвечаем в течение 2 часов.</p>
-  <ol class="steps">
-    <li>Пришлём видео-тур, фото и ответы по документам.</li>
-    <li>Договоримся о показе — на месте или по видеосвязи.</li>
-    <li>Передадим документы вашему юристу. До депозита.</li>
-  </ol>
+  <h1>Спасибо! Заявка получена</h1>
+  <p>Ответим лично, как только увидим сообщение.</p>
 
   <div class="cta">
-    <a class="btn btn-primary" href="https://wa.me/6282147551770?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%AF%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D1%87%D1%82%D0%BE%20%D0%BE%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%20%D0%B7%D0%B0%D1%8F%D0%B2%D0%BA%D1%83%20%D0%BF%D0%BE%20Villa%20Bond.%20%D0%9C%D0%BE%D0%B6%D0%BD%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B4%D0%BE%D0%BB%D0%B6%D0%B8%D1%82%D1%8C%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C%3F" target="_blank" rel="noopener" onclick="try{fbq('track','Contact')}catch(e){}">
+    <a class="btn btn-primary" href="https://wa.me/6282147551770?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%20%D0%B7%D0%B0%D1%8F%D0%B2%D0%BA%D0%B8%20%D0%BD%D0%B0%20%D1%81%D0%B0%D0%B9%D1%82%D0%B5%20Villa%20Bond.%20%D0%9C%D0%BE%D0%B6%D0%BD%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B4%D0%BE%D0%BB%D0%B6%D0%B8%D1%82%D1%8C%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C%3F" target="_blank" rel="noopener" data-wa="thanks">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .6l-.4.6-.5.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .2 0 .7-.2 1Z"/></svg>
-      Написать в WhatsApp сейчас
+      Написать в WhatsApp
     </a>
-    <a class="btn btn-ghost" href="/ru.html#tour">Посмотреть видео виллы</a>
-    <a class="btn btn-ghost" href="/ru.html">Вернуться на сайт</a>
+    <a class="btn btn-dark" href="https://t.me/VillaBondPhuket" target="_blank" rel="noopener" data-tg="thanks">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      Написать в Telegram
+    </a>
   </div>
+  <a class="back" href="/ru.html">← Вернуться на сайт</a>
   <p class="legal"><a href="privacy-ru.html">Политика конфиденциальности</a></p>
 </body>
 </html>

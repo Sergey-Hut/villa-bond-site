@@ -3,35 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Страница не найдена — Villa Bond</title>
+  <title>Страница не найдена · Page not found — Villa Bond</title>
   <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    :root{--paper:#FAF7F2;--ink:#211E1A;--mute:#6E675D;--accent:#BC5B39}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-      background:var(--paper);color:var(--ink);
-      font-family:Georgia,"Times New Roman",serif;text-align:center;padding:24px}
-    .box{max-width:440px}
-    .vb{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);
-      font-family:-apple-system,"Segoe UI",sans-serif;margin-bottom:22px}
-    h1{font-size:clamp(30px,7vw,46px);line-height:1.1;margin:0 0 12px;font-weight:600}
-    p{color:var(--mute);font-size:16px;line-height:1.6;font-family:-apple-system,"Segoe UI",sans-serif;margin:0 0 26px}
-    .links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-    a{display:inline-block;padding:13px 22px;border-radius:3px;text-decoration:none;
-      font-family:-apple-system,"Segoe UI",sans-serif;font-size:15px;font-weight:500}
-    a.primary{background:var(--accent);color:#fff}
-    a.ghost{border:1px solid var(--ink);color:var(--ink)}
+    :root{--bg:#FAF7F2;--ink:#211E1A;--ink-soft:#4A443D;--mute:#6E675D;--accent:#BC5B39;--accent-d:#A34C2E;--white:#FFFDF9;--line:#E4DCCE}
+    *{margin:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+    body{background:var(--bg);color:var(--ink-soft);font-family:"Inter",-apple-system,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 22px 40px}
+    .brand{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:23px;letter-spacing:.04em;color:var(--ink);text-decoration:none;position:absolute;top:26px;left:0;right:0}
+    .brand small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin-top:3px;font-family:"Inter",sans-serif}
+    .code{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(64px,12vw,104px);line-height:1;color:var(--accent);margin-bottom:18px}
+    h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(30px,5vw,44px);color:var(--ink);line-height:1.1;margin-bottom:10px}
+    p{font-size:16.5px;line-height:1.6;color:var(--ink-soft);max-width:30rem;margin:0 auto}
+    .en{margin-top:26px;padding-top:24px;border-top:1px solid var(--line);max-width:30rem;width:100%}
+    .en h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(24px,3.6vw,30px);color:var(--ink);line-height:1.15;margin-bottom:8px}
+    .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:32px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;font-size:15px;font-weight:500;letter-spacing:.03em;text-decoration:none;padding:15px 28px;border-radius:2px;transition:background .3s,border-color .3s}
+    .btn-primary{background:var(--accent);color:var(--white)}
+    .btn-primary:hover{background:var(--accent-d)}
+    .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+    .btn-ghost:hover{border-color:var(--ink)}
+    @media(max-width:520px){.cta{flex-direction:column;align-self:stretch}}
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="vb">Villa Bond · Раваи, Пхукет</div>
-    <h1>Страница не найдена</h1>
-    <p>Такой страницы нет. Вернитесь на главную или напишите нам напрямую.</p>
-    <div class="links">
-      <a class="primary" href="/">На главную</a>
-      <a class="ghost" href="/en.html">English</a>
-    </div>
+  <a class="brand" href="/">Villa Bond<small>Rawai · Phuket</small></a>
+  <div class="code" aria-hidden="true">404</div>
+  <h1>Страница не найдена</h1>
+  <p>Такой страницы нет. Вернитесь на главную — там фото, цена и контакты.</p>
+  <div class="en" lang="en">
+    <h2>Page not found</h2>
+    <p>This page doesn't exist. Go back to the home page for photos, the price and contacts.</p>
+  </div>
+  <div class="cta">
+    <a class="btn btn-primary" href="/"><span>На главную</span>&nbsp;·&nbsp;<span lang="en">Home</span></a>
+    <a class="btn btn-ghost" href="/ru.html">Русская версия</a>
   </div>
 </body>
 </html>
