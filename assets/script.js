@@ -58,11 +58,11 @@
     var label = utmLabel();
     return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text + (label ? " " + label : ""));
   }
-  /* дописываем метку в уже размеченные ссылки wa.me (prefill задан в HTML) */
+  /* дописываем метку в уже размеченные ссылки wa.me и t.me (prefill задан в HTML) */
   (function tagWaLinks() {
     var label = utmLabel();
     if (!label) return;
-    document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+    document.querySelectorAll('a[href*="wa.me/"], a[href*="t.me/"]').forEach(function (a) {
       var href = a.getAttribute("href");
       if (!/[?&]text=/.test(href)) return;
       a.setAttribute("href", href.replace(/([?&]text=)([^&#]*)/, function (m, k, v) {
