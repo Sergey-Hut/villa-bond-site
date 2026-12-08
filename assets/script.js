@@ -327,7 +327,7 @@
     entries.forEach(function (en) {
       if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
     });
-  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  }, { threshold: 0, rootMargin: "0px 0px -12% 0px" });
   var shownNow = [];
   document.querySelectorAll(".reveal").forEach(function (el) {
     var r = el.getBoundingClientRect();

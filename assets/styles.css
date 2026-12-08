@@ -1408,3 +1408,31 @@ body.menu-open .mobile-menu > :nth-child(7) { transition-delay: 0.4s; }
 .q-phone-err[hidden] { display: none; }
 .q-call input[aria-invalid="true"] { border-color: #C0532F; }
 .form-err a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- v21: 9 точек слайдера помещаются на узком экране (сжимаются, не обрезаются) ---------- */
+.story-slider .s-dots { width: 100%; justify-content: center; padding: 0 8px; box-sizing: border-box; }
+.story-slider .s-dot { flex: 0 1 44px; min-width: 0; }
+
+/* ---------- v22: hero — новое фото двора (Н01): кадрирование под планшет и телефон ---------- */
+@media (max-width: 1040px) { .hero--photo .hero-photo { object-position: 40% 60%; } }
+@media (max-width: 768px)  { .hero--photo .hero-photo { object-position: 36% 50%; } }
+
+/* ---------- v24: фото перед «Доход» — не на всю ширину экрана, а в ширину контента; кадр виден почти целиком ---------- */
+.photo-band--top {
+  box-sizing: border-box; width: calc(100% - 2 * var(--pad-x)); max-width: calc(1200px - 2 * var(--pad-x));
+  margin-left: auto; margin-right: auto; margin-top: var(--pad-section);
+  height: auto; aspect-ratio: 16 / 9; max-height: 70vh;
+}
+@media (max-width: 900px) { .photo-band--top { height: auto; aspect-ratio: 3 / 2; max-height: none; } }
+
+/* ---------- v25: проверка мобильной версии 08.12 ---------- */
+/* точки карусели видны на светлой плитке: тень-обводка, активная крупнее */
+.story-slider .s-dot::before { background: rgba(255, 253, 249, 0.8); box-shadow: 0 0 0 1px rgba(18, 14, 10, 0.3), 0 1px 4px rgba(18, 14, 10, 0.45); }
+.story-slider .s-dot.active::before { background: var(--white); transform: scale(1.6); box-shadow: 0 0 0 1.5px rgba(18, 14, 10, 0.4), 0 1px 4px rgba(18, 14, 10, 0.5); }
+/* разрыв между галереей и фото перед «Доход» на телефоне/планшете */
+@media (max-width: 900px) { .photo-band--top { margin-top: 24px; } }
+/* подвал: на телефоне ссылки столбиком, без висячих «·» */
+@media (max-width: 600px) {
+  .footer-links .sep { display: none; }
+  .footer-links a { display: block; }
+}
